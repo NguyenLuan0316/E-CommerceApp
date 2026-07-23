@@ -1,0 +1,61 @@
+# .NET build output
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+[Aa]rtifacts/
+[Pp]ublish/
+out/
+
+# IDE and editor settings
+.vs/
+.idea/
+.vscode/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.rsuser
+*.DotSettings.user
+
+# Test results and code coverage
+[Tt]est[Rr]esults/
+coverage/
+coverage-*.xml
+coverage*.json
+*.coverage
+*.coveragexml
+
+# NuGet and generated packages
+*.nupkg
+*.snupkg
+packages/
+!**/packages/build/
+
+# Local databases and runtime data
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+design.db
+
+# Logs, diagnostics, and temporary files
+*.log
+*.tmp
+*.temp
+*.bak
+*.swp
+*.dmp
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+appsettings.Development.json
+appsettings.Local.json
+
+# Operating system metadata
+.DS_Store
+Thumbs.db
+Desktop.ini

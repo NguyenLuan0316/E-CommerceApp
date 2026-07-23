@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/EcommerceAnalytics.Application/EcommerceAnalytics.Application.csproj" />
+    <Project Path="src/EcommerceAnalytics.Desktop/EcommerceAnalytics.Desktop.csproj" />
+    <Project Path="src/EcommerceAnalytics.Domain/EcommerceAnalytics.Domain.csproj" />
+    <Project Path="src/EcommerceAnalytics.Infrastructure/EcommerceAnalytics.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/EcommerceAnalytics.Application.Tests/EcommerceAnalytics.Application.Tests.csproj" />
+    <Project Path="tests/EcommerceAnalytics.Domain.Tests/EcommerceAnalytics.Domain.Tests.csproj" />
+    <Project Path="tests/EcommerceAnalytics.Infrastructure.Tests/EcommerceAnalytics.Infrastructure.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/WorkbookInspector/WorkbookInspector.csproj" />
+  </Folder>
+</Solution>

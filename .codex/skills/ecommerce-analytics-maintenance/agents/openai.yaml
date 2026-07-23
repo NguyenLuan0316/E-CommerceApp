@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ecommerce Analytics Maintenance"
+  short_description: "Maintain Ecommerce Analytics safely and consistently"
+  default_prompt: "Use $ecommerce-analytics-maintenance to implement and document a project change."

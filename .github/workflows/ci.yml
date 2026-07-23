@@ -1,0 +1,29 @@
+name: build-test-publish
+on:
+  push:
+  pull_request:
+jobs:
+  verify:
+    strategy:
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet restore EcommerceAnalytics.slnx
+      - run: dotnet build EcommerceAnalytics.slnx -c Release --no-restore
+      - run: dotnet test EcommerceAnalytics.slnx -c Release --no-build
+      - name: Publish Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/build-windows.ps1
+      - name: Publish macOS
+        if: runner.os == 'macOS'
+        run: ./scripts/build-macos.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EcommerceAnalytics-${{ runner.os }}
+          path: artifacts/
