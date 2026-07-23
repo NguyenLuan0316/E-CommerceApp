@@ -1,5 +1,13 @@
 # E-commerce Analytics
 
+## Phối hợp AI trong workspace
+
+Repository phân vai Antigravity để phân tích/tạo plan, Codex để triển khai plan đã duyệt
+và GitHub Copilot cho bug nhỏ có phạm vi rõ. Bắt đầu tại
+[quy trình phối hợp AI](docs/AI_COLLABORATION_WORKFLOW.md) và tạo từng plan trong
+[`docs/ai-plans/`](docs/ai-plans/README.md). Không chạy nhiều AI agent cùng ghi trên
+một working tree.
+
 Ứng dụng desktop tiếng Việt chạy hoàn toàn local trên Windows/macOS để nhập báo cáo `.xlsx`, quản lý sản phẩm được tính, xem KPI và so sánh ngày thường/ngày sale.
 
 ## Công nghệ và kiến trúc
@@ -26,7 +34,7 @@ Database, WAL, backup và log ở `%LOCALAPPDATA%\EcommerceAnalytics` trên Wind
 
 ## Giao diện
 
-Ứng dụng dùng dashboard tối, tận dụng toàn bộ chiều rộng và cho phép cuộn dọc mọi màn hình. Tổng quan mặc định mở batch thành công mới nhất và cho phép chọn lại từng lần xử lý; Lịch sử hiển thị đúng KPI/detail đã đóng băng, còn raw JSON nằm riêng trong “Dữ liệu kỹ thuật”. Các thao tác lưu hiển thị toast xếp hàng ở góc dưới phải; toast thành công tự ẩn sau khoảng 4 giây. Màn nhập hiển thị tiến trình, phần trăm và kết quả ngay tại chỗ; sau khi xử lý không tự chuyển trang.
+Ứng dụng dùng dashboard tối, tận dụng toàn bộ chiều rộng và cho phép cuộn dọc mọi màn hình. Các bảng dữ liệu chính hiển thị 20 dòng/trang theo mặc định, cho phép chọn 20/50/100/Tất cả và có nút tới trang đầu, trước, sau, cuối; cột tên co giãn theo viewport, còn bảng tự cuộn ngang khi tổng độ rộng cột vượt khung. Tổng quan mặc định mở batch thành công mới nhất và cho phép chọn lại từng lần xử lý; Lịch sử hiển thị đúng KPI/detail đã đóng băng, còn raw JSON nằm riêng trong “Dữ liệu kỹ thuật”. Các thao tác lưu hiển thị toast xếp hàng ở góc dưới phải; toast thành công tự ẩn sau khoảng 4 giây. Màn nhập hiển thị tiến trình, phần trăm và kết quả ngay tại chỗ; sau khi xử lý không tự chuyển trang.
 
 ## Test
 

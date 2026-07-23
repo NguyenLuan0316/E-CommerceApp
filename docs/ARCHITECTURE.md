@@ -8,4 +8,6 @@ SQLite bật WAL theo mặc định của provider khi có ghi đồng thời. C
 
 `AnalyticsQueries.GetLatestSuccessfulBatchAsync` chọn batch thành công mới nhất cho Tổng quan; `GetBatchResultAsync` trả cùng một summary/detail cho Tổng quan và Lịch sử. Raw JSON chỉ được truy vấn theo yêu cầu trong khu vực “Dữ liệu kỹ thuật”. UI dùng `ToastService` dùng chung; helper `NotifySuccessAfterAsync` chỉ thêm toast thành công sau khi thao tác lưu đã hoàn tất.
 
+`DataGridPager<T>` ở tầng Desktop giữ nguồn dữ liệu đã lọc và xuất `PagedItems` cho DataGrid theo lựa chọn 20/50/100/Tất cả. Tìm kiếm hoặc đổi bộ lọc thay nguồn và đưa pager về trang 1; điều hướng trang chỉ thay collection hiển thị trong bộ nhớ, không đổi query/persistence. Vì bảng Sản phẩm bind vào `PagedItems`, thao tác chọn/bỏ chọn hàng loạt chỉ tác động trang hiện tại, trong khi lệnh lưu vẫn duyệt toàn bộ danh mục. Cột tên/mô tả dùng độ rộng co giãn có `MinWidth`; các cột số liệu dùng độ rộng đủ nội dung và DataGrid tự cuộn ngang khi cần.
+
 Logging dùng Serilog rolling theo ngày. UI chỉ hiển thị thông báo ngắn có error code; stack trace ở log. Global handlers ghi lỗi không quan sát được.

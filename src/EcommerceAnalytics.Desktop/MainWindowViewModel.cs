@@ -76,12 +76,17 @@ public sealed partial class MainWindowViewModel(
     [ObservableProperty] private string _historyConversionText = "—";
     [ObservableProperty] private string _historyProductCoverageText = "0 sản phẩm";
 
-    public ObservableCollection<MetricRowViewModel> FilteredMetrics { get; } = [];
-    public ObservableCollection<ProductRowViewModel> FilteredProducts { get; } = [];
-    public ObservableCollection<HistoryRowViewModel> History { get; } = [];
+    public DataGridPager<MetricRowViewModel> MetricsPager { get; } = new();
+    public DataGridPager<ProductRowViewModel> ProductsPager { get; } = new();
+    public DataGridPager<HistoryRowViewModel> HistoryPager { get; } = new();
+    public DataGridPager<MetricRowViewModel> HistoryMetricsPager { get; } = new();
+    public DataGridPager<RawRowViewModel> RawRowsPager { get; } = new();
+    public ObservableCollection<MetricRowViewModel> FilteredMetrics => MetricsPager.PagedItems;
+    public ObservableCollection<ProductRowViewModel> FilteredProducts => ProductsPager.PagedItems;
+    public ObservableCollection<HistoryRowViewModel> History => HistoryPager.PagedItems;
     public ObservableCollection<HistoryRowViewModel> DashboardBatches { get; } = [];
-    public ObservableCollection<MetricRowViewModel> HistoryMetrics { get; } = [];
-    public ObservableCollection<RawRowViewModel> RawRows { get; } = [];
+    public ObservableCollection<MetricRowViewModel> HistoryMetrics => HistoryMetricsPager.PagedItems;
+    public ObservableCollection<RawRowViewModel> RawRows => RawRowsPager.PagedItems;
     public ToastService ToastService { get; } = new();
     public ObservableCollection<ToastNotification> Toasts => ToastService.Notifications;
     public ObservableCollection<ComparisonRowViewModel> ComparisonRows { get; } = [];
@@ -94,7 +99,7 @@ public sealed partial class MainWindowViewModel(
     public bool HasPreview => _preview is not null;
     public bool CanProcessImport => HasPreview && !IsBusy;
     public string ImportActionText => IsImportOperationRunning ? "Đang xử lý..." : "Xử lý dữ liệu";
-    public bool HasProducts => FilteredProducts.Count > 0;
+    public bool HasProducts => ProductsPager.TotalItems > 0;
     public bool IsProductListEmpty => !HasProducts;
     public bool IsDashboard => CurrentPage == "Tổng quan";
     public bool IsImport => CurrentPage == "Nhập dữ liệu";
@@ -324,16 +329,17 @@ public sealed partial class MainWindowViewModel(
     {
         var dashboardId = SelectedDashboardBatch?.BatchId;
         var historyId = SelectedHistory?.BatchId;
-        History.Clear();
+        var history = new List<HistoryRowViewModel>();
         DashboardBatches.Clear();
         foreach (var batch in await queries.GetImportHistoryAsync(_shopId))
         {
             var row = HistoryRowViewModel.From(batch);
-            History.Add(row);
+            history.Add(row);
             if (batch.CalculationSummary is not null && (batch.Status == ImportStatus.Completed || batch.Status == ImportStatus.Replaced)) DashboardBatches.Add(row);
         }
+        HistoryPager.SetItems(history);
         SelectedDashboardBatch = DashboardBatches.FirstOrDefault(x => x.BatchId == dashboardId) ?? DashboardBatches.FirstOrDefault();
-        SelectedHistory = History.FirstOrDefault(x => x.BatchId == historyId) ?? History.FirstOrDefault();
+        SelectedHistory = history.FirstOrDefault(x => x.BatchId == historyId) ?? history.FirstOrDefault();
     }
 
     [RelayCommand]
@@ -410,18 +416,19 @@ public sealed partial class MainWindowViewModel(
     [RelayCommand]
     private async Task ViewRawRowsAsync()
     {
-        RawRows.Clear();
+        RawRowsPager.SetItems([]);
         if (SelectedHistory is null) return;
-        foreach (var row in await queries.GetRawRowsAsync(SelectedHistory.BatchId)) RawRows.Add(RawRowViewModel.From(row));
+        var rows = await queries.GetRawRowsAsync(SelectedHistory.BatchId);
+        RawRowsPager.SetItems(rows.Select(RawRowViewModel.From));
         IsRawDataVisible = true;
-        StatusMessage = $"Đang hiển thị {RawRows.Count:N0} dòng raw đầu tiên; JSON giữ toàn bộ header-value.";
+        StatusMessage = $"Đang hiển thị {RawRowsPager.TotalItems:N0} dòng raw đầu tiên; JSON giữ toàn bộ header-value.";
     }
 
     [RelayCommand]
     private void HideRawRows()
     {
         IsRawDataVisible = false;
-        RawRows.Clear();
+        RawRowsPager.SetItems([]);
     }
 
     [RelayCommand]
@@ -556,7 +563,7 @@ public sealed partial class MainWindowViewModel(
         try
         {
             var result = await queries.GetBatchResultAsync(batchId);
-            HistoryMetrics.Clear();
+            HistoryMetricsPager.SetItems([]);
             if (result is null)
             {
                 HistoryBatchContext = "Batch này chưa có dữ liệu tính toán để hiển thị.";
@@ -565,7 +572,7 @@ public sealed partial class MainWindowViewModel(
             }
             HistoryBatchContext = BatchContext(result.Batch);
             SetHistoryKpis(result.Summary);
-            foreach (var metric in result.Details) HistoryMetrics.Add(MetricRowViewModel.From(metric));
+            HistoryMetricsPager.SetItems(result.Details.Select(MetricRowViewModel.From));
         }
         catch (Exception ex) { ShowError(ex); }
     }
@@ -595,14 +602,16 @@ public sealed partial class MainWindowViewModel(
 
     private void ApplyMetricFilter()
     {
-        FilteredMetrics.Clear();
         var search = MetricSearchText.Trim();
-        foreach (var item in _allMetrics.Where(x => search.Length == 0 || x.ProductCode.Contains(search, StringComparison.OrdinalIgnoreCase) || x.ProductName.Contains(search, StringComparison.CurrentCultureIgnoreCase))) FilteredMetrics.Add(item);
+        var filtered = _allMetrics.Where(x =>
+            search.Length == 0 ||
+            x.ProductCode.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+            x.ProductName.Contains(search, StringComparison.CurrentCultureIgnoreCase));
+        MetricsPager.SetItems(filtered);
     }
 
     private void ApplyProductFilter()
     {
-        FilteredProducts.Clear();
         var search = ProductSearchText.Trim();
         var filtered = _allProducts.Where(x => search.Length == 0 || x.ExternalProductCode.Contains(search, StringComparison.OrdinalIgnoreCase) || x.ImportedName.Contains(search, StringComparison.CurrentCultureIgnoreCase));
         filtered = SelectedProductFilter switch
@@ -612,8 +621,8 @@ public sealed partial class MainWindowViewModel(
             "Đã lưu trữ" => filtered.Where(x => x.IsArchived),
             _ => filtered
         };
-        foreach (var item in filtered) FilteredProducts.Add(item);
-        ProductListSummary = $"{FilteredProducts.Count:N0} / {_allProducts.Count:N0} sản phẩm";
+        ProductsPager.SetItems(filtered);
+        ProductListSummary = $"{ProductsPager.TotalItems:N0} / {_allProducts.Count:N0} sản phẩm";
         OnPropertyChanged(nameof(HasProducts));
         OnPropertyChanged(nameof(IsProductListEmpty));
     }
@@ -636,7 +645,7 @@ public sealed partial class MainWindowViewModel(
     partial void OnSelectedHistoryChanged(HistoryRowViewModel? value)
     {
         IsRawDataVisible = false;
-        RawRows.Clear();
+        RawRowsPager.SetItems([]);
         if (_shopId != Guid.Empty && value is not null) _ = LoadHistoryBatchAsync(value.BatchId);
     }
     partial void OnComparisonCurrentDateChanged(DateTimeOffset? value) { if (_shopId != Guid.Empty) _ = SuggestComparisonDateAsync(); }

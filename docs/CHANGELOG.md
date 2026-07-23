@@ -1,5 +1,33 @@
 # Changelog
 
+## 23/07/2026 — Độ rộng cột DataGrid và phân trang
+
+### Giao diện
+
+- Mở rộng cột số liệu/trạng thái để hiển thị trọn tiêu đề và giá trị; cột tên sản phẩm, tên tệp và raw JSON co giãn lấp đầy khoảng trống còn lại.
+- Loại bỏ 2 cột `Tên hiển thị` và `Ghi chú` không cần thiết ở màn Quản lý sản phẩm, dành toàn bộ chiều rộng cho cột `Tên sản phẩm`.
+- Bảo đảm cả 7 DataGrid cuộn ngang độc lập khi tổng độ rộng cột vượt viewport.
+- Thêm thanh phân trang dark-theme cho Dashboard, Sản phẩm, Lịch sử, chi tiết batch và dữ liệu raw, gồm trang đầu/trước/sau/cuối, khoảng dòng và lựa chọn 20/50/100/Tất cả.
+- `✓ Chọn tất cả` và bỏ chọn hàng loạt trên màn Sản phẩm chỉ tác động các dòng của trang lọc đang hiển thị.
+
+### Kiểm chứng
+
+- Bổ sung unit test cho slice trang, đổi số dòng/trang, reset về trang 1 khi lọc và bulk selection theo trang.
+- Restore đạt; Release build đạt 0 warning, 0 error; full test suite đạt 31/31 test.
+- Kiểm tra trực tiếp bản Release ở 1366×768 và 1920×1080: cuộn ngang hiển thị đầy đủ cột, chuyển trang 1→2 đúng dòng 21–40 và chọn 50 dòng/trang reset về trang 1.
+
+## 23/07/2026 — Quy trình phối hợp Antigravity, Codex và GitHub Copilot
+
+- Thêm workflow dùng plan Markdown làm nguồn sự thật duy nhất: Antigravity nghiên cứu
+  và tạo plan, người dùng duyệt, Codex triển khai/kiểm chứng, Copilot chỉ patch bug nhỏ.
+- Thêm workspace rule/workflow cho Antigravity, Codex contract trong `AGENTS.md`,
+  repository instructions và prompt `/fix-small-bug` cho GitHub Copilot.
+- Thêm template plan có requirement/acceptance traceability, data/UI/test/docs,
+  trạng thái, defect/deviation và Handoff log; bổ sung quy tắc một writer tại một thời
+  điểm để tránh sửa chồng workspace.
+- Verification: UTF-8/link Markdown hợp lệ; restore thành công; Release build đạt
+  0 warning, 0 error; full test suite đạt 28/28 test.
+
 ## 23/07/2026 — Calculation batch bất biến, lịch sử KPI, responsive và toast
 
 ### Dữ liệu và KPI theo batch

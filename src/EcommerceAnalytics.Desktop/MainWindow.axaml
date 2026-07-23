@@ -80,17 +80,30 @@
               <Grid ColumnDefinitions="*,Auto"><TextBox PlaceholderText="Tìm mã hoặc tên sản phẩm" Text="{Binding MetricSearchText}"/><TextBlock Grid.Column="1" Text="{Binding ProductCoverageText}" VerticalAlignment="Center" Margin="16,0,0,0" Classes="muted"/></Grid>
               <DataGrid ItemsSource="{Binding FilteredMetrics}" AutoGenerateColumns="False" IsReadOnly="True" CanUserSortColumns="True" Height="330" HorizontalScrollBarVisibility="Auto">
                 <DataGrid.Columns>
-                  <DataGridTextColumn Header="Mã sản phẩm" Binding="{Binding ProductCode}" Width="130" />
-                  <DataGridTextColumn Header="Tên sản phẩm" Binding="{Binding ProductName}" Width="280" />
-                  <DataGridTextColumn Header="Doanh số" Binding="{Binding RevenueText}" Width="115" />
-                  <DataGridTextColumn Header="Lượt xem" Binding="{Binding ViewsText}" Width="72" />
-                  <DataGridTextColumn Header="Lượt nhấp" Binding="{Binding ClicksText}" Width="72" />
-                  <DataGridTextColumn Header="CTR" Binding="{Binding CtrText}" Width="60" />
-                  <DataGridTextColumn Header="Đơn" Binding="{Binding OrdersText}" Width="58" />
-                  <DataGridTextColumn Header="Chuyển đổi" Binding="{Binding ConversionText}" Width="88" />
-                  <DataGridTextColumn Header="Trạng thái" Binding="{Binding DataStatus}" Width="92" />
+                  <DataGridTextColumn Header="Mã sản phẩm" Binding="{Binding ProductCode}" Width="150" />
+                  <DataGridTextColumn Header="Tên sản phẩm" Binding="{Binding ProductName}" Width="*" MinWidth="260" />
+                  <DataGridTextColumn Header="Doanh số" Binding="{Binding RevenueText}" Width="170" />
+                  <DataGridTextColumn Header="Lượt xem" Binding="{Binding ViewsText}" Width="110" />
+                  <DataGridTextColumn Header="Lượt nhấp" Binding="{Binding ClicksText}" Width="110" />
+                  <DataGridTextColumn Header="CTR" Binding="{Binding CtrText}" Width="85" />
+                  <DataGridTextColumn Header="Đơn hàng" Binding="{Binding OrdersText}" Width="110" />
+                  <DataGridTextColumn Header="Tỷ lệ chuyển đổi" Binding="{Binding ConversionText}" Width="160" />
+                  <DataGridTextColumn Header="Trạng thái" Binding="{Binding DataStatus}" Width="120" />
                 </DataGrid.Columns>
               </DataGrid>
+              <Border Classes="paginationBar">
+                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                  <Button Classes="pager" Content="⏮" Command="{Binding MetricsPager.FirstPageCommand}" ToolTip.Tip="Trang đầu" />
+                  <Button Classes="pager" Content="◀" Command="{Binding MetricsPager.PreviousPageCommand}" ToolTip.Tip="Trang trước" />
+                  <TextBlock Classes="paginationStatus" Text="{Binding MetricsPager.PageText}" />
+                  <Button Classes="pager" Content="▶" Command="{Binding MetricsPager.NextPageCommand}" ToolTip.Tip="Trang sau" />
+                  <Button Classes="pager" Content="⏭" Command="{Binding MetricsPager.LastPageCommand}" ToolTip.Tip="Trang cuối" />
+                  <TextBlock Classes="paginationStatus" Text="{Binding MetricsPager.RangeText}" />
+                  <ComboBox Classes="pageSize" ItemsSource="{Binding MetricsPager.PageSizeOptions}" SelectedItem="{Binding MetricsPager.SelectedPageSize}">
+                    <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:PageSizeOption"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+                  </ComboBox>
+                </WrapPanel>
+              </Border>
             </StackPanel>
           </Border>
         </StackPanel>
@@ -170,16 +183,14 @@
             <Grid>
               <DataGrid Classes="catalog" ItemsSource="{Binding FilteredProducts}" AutoGenerateColumns="False" CanUserSortColumns="True" CanUserResizeColumns="True" Height="520" HorizontalScrollBarVisibility="Auto" IsVisible="{Binding HasProducts}">
                 <DataGrid.Columns>
-                  <DataGridCheckBoxColumn Binding="{Binding IsIncludedInCalculation}" Width="135" CanUserSort="False">
+                  <DataGridCheckBoxColumn Binding="{Binding IsIncludedInCalculation}" Width="150" CanUserSort="False">
                     <DataGridCheckBoxColumn.Header>
                       <Button x:CompileBindings="False" Classes="tableHeaderAction" Content="✓ Chọn tất cả" Command="{Binding $parent[Window].DataContext.SelectAllProductsCommand}" />
                     </DataGridCheckBoxColumn.Header>
                   </DataGridCheckBoxColumn>
                   <DataGridTextColumn Header="Mã sản phẩm" Binding="{Binding ExternalProductCode}" IsReadOnly="True" Width="160" />
-                  <DataGridTextColumn Header="Tên nhập" Binding="{Binding ImportedName}" IsReadOnly="True" Width="260" />
-                  <DataGridTextColumn Header="Tên hiển thị" Binding="{Binding DisplayNameOverride}" Width="260" />
-                  <DataGridTextColumn Header="Ghi chú" Binding="{Binding Note}" Width="180" />
-                  <DataGridCheckBoxColumn Header="Lưu trữ" Binding="{Binding IsArchived}" Width="90" />
+                  <DataGridTextColumn Header="Tên sản phẩm" Binding="{Binding ImportedName}" IsReadOnly="True" Width="*" MinWidth="300" />
+                  <DataGridCheckBoxColumn Header="Lưu trữ" Binding="{Binding IsArchived}" Width="100" />
                 </DataGrid.Columns>
               </DataGrid>
               <Border Height="320" Background="#0E1728" BorderBrush="#28364D" BorderThickness="1" CornerRadius="10" IsVisible="{Binding IsProductListEmpty}">
@@ -189,6 +200,19 @@
                 </StackPanel>
               </Border>
             </Grid>
+            <Border Classes="paginationBar" IsVisible="{Binding HasProducts}">
+              <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Classes="pager" Content="⏮" Command="{Binding ProductsPager.FirstPageCommand}" ToolTip.Tip="Trang đầu" />
+                <Button Classes="pager" Content="◀" Command="{Binding ProductsPager.PreviousPageCommand}" ToolTip.Tip="Trang trước" />
+                <TextBlock Classes="paginationStatus" Text="{Binding ProductsPager.PageText}" />
+                <Button Classes="pager" Content="▶" Command="{Binding ProductsPager.NextPageCommand}" ToolTip.Tip="Trang sau" />
+                <Button Classes="pager" Content="⏭" Command="{Binding ProductsPager.LastPageCommand}" ToolTip.Tip="Trang cuối" />
+                <TextBlock Classes="paginationStatus" Text="{Binding ProductsPager.RangeText}" />
+                <ComboBox Classes="pageSize" ItemsSource="{Binding ProductsPager.PageSizeOptions}" SelectedItem="{Binding ProductsPager.SelectedPageSize}">
+                  <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:PageSizeOption"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
+              </WrapPanel>
+            </Border>
           </StackPanel></Border>
         </StackPanel>
 
@@ -201,8 +225,8 @@
               <Button Classes="primary" Content="So sánh" Command="{Binding CompareCommand}" Margin="0,0,0,8"/>
             </WrapPanel>
             <TextBlock Text="{Binding ComparisonRuleText}" Classes="muted"/>
-            <DataGrid ItemsSource="{Binding ComparisonRows}" AutoGenerateColumns="False" IsReadOnly="True" Height="380">
-              <DataGrid.Columns><DataGridTextColumn Header="KPI" Binding="{Binding Name}" Width="2*"/><DataGridTextColumn Header="Hiện tại" Binding="{Binding Current}" Width="*"/><DataGridTextColumn Header="So sánh" Binding="{Binding Previous}" Width="*"/><DataGridTextColumn Header="Chênh lệch" Binding="{Binding Difference}" Width="*"/><DataGridTextColumn Header="Thay đổi" Binding="{Binding Change}" Width="*"/></DataGrid.Columns>
+            <DataGrid ItemsSource="{Binding ComparisonRows}" AutoGenerateColumns="False" IsReadOnly="True" Height="380" HorizontalScrollBarVisibility="Auto">
+              <DataGrid.Columns><DataGridTextColumn Header="KPI" Binding="{Binding Name}" Width="*" MinWidth="200"/><DataGridTextColumn Header="Hiện tại" Binding="{Binding Current}" Width="150"/><DataGridTextColumn Header="So sánh" Binding="{Binding Previous}" Width="150"/><DataGridTextColumn Header="Chênh lệch" Binding="{Binding Difference}" Width="160"/><DataGridTextColumn Header="Thay đổi" Binding="{Binding Change}" Width="120"/></DataGrid.Columns>
             </DataGrid>
           </StackPanel></Border>
           <Border Classes="card"><StackPanel Spacing="10">
@@ -216,7 +240,7 @@
               <Button Classes="secondary" Content="Thêm rule" Command="{Binding AddComparisonRuleCommand}" Margin="0,0,0,8"/>
             </WrapPanel>
             <StackPanel Orientation="Horizontal" Spacing="8"><Button Classes="primary" Content="Lưu rule" Command="{Binding SaveComparisonRulesCommand}"/><Button Classes="secondary" Content="Xóa rule đã chọn" Command="{Binding DeleteComparisonRuleCommand}" Foreground="#FF8A8A"/></StackPanel>
-            <DataGrid ItemsSource="{Binding ComparisonRules}" SelectedItem="{Binding SelectedComparisonRule}" AutoGenerateColumns="False" Height="210"><DataGrid.Columns><DataGridCheckBoxColumn Header="Bật" Binding="{Binding IsEnabled}" Width="60"/><DataGridTextColumn Header="Tên" Binding="{Binding Name}" Width="2*"/><DataGridTextColumn Header="Loại" Binding="{Binding RuleType}" IsReadOnly="True" Width="140"/><DataGridTextColumn Header="Ngày" Binding="{Binding DayOfMonth}" Width="70"/><DataGridTextColumn Header="Chế độ" Binding="{Binding ComparisonMode}" IsReadOnly="True" Width="190"/><DataGridTextColumn Header="Ưu tiên" Binding="{Binding Priority}" Width="80"/></DataGrid.Columns></DataGrid>
+            <DataGrid ItemsSource="{Binding ComparisonRules}" SelectedItem="{Binding SelectedComparisonRule}" AutoGenerateColumns="False" Height="210" HorizontalScrollBarVisibility="Auto"><DataGrid.Columns><DataGridCheckBoxColumn Header="Bật" Binding="{Binding IsEnabled}" Width="70"/><DataGridTextColumn Header="Tên" Binding="{Binding Name}" Width="*" MinWidth="220"/><DataGridTextColumn Header="Loại" Binding="{Binding RuleType}" IsReadOnly="True" Width="160"/><DataGridTextColumn Header="Ngày" Binding="{Binding DayOfMonth}" Width="80"/><DataGridTextColumn Header="Chế độ" Binding="{Binding ComparisonMode}" IsReadOnly="True" Width="210"/><DataGridTextColumn Header="Ưu tiên" Binding="{Binding Priority}" Width="90"/></DataGrid.Columns></DataGrid>
           </StackPanel></Border>
         </StackPanel>
 
@@ -225,10 +249,23 @@
           <Border Classes="card"><StackPanel Spacing="10">
             <DataGrid ItemsSource="{Binding History}" SelectedItem="{Binding SelectedHistory}" AutoGenerateColumns="False" IsReadOnly="True" Height="280" CanUserSortColumns="True" HorizontalScrollBarVisibility="Auto">
               <DataGrid.Columns>
-                <DataGridTextColumn Header="Tệp" Binding="{Binding FileName}" Width="220"/><DataGridTextColumn Header="Kỳ dữ liệu" Binding="{Binding Period}" Width="155"/><DataGridTextColumn Header="Thời gian xử lý" Binding="{Binding ImportedAt}" Width="165"/>
-                <DataGridTextColumn Header="Sản phẩm tính" Binding="{Binding ProductCount}" Width="105"/><DataGridTextColumn Header="Doanh số" Binding="{Binding RevenueText}" Width="130"/><DataGridTextColumn Header="Lượt xem" Binding="{Binding ViewsText}" Width="90"/><DataGridTextColumn Header="Đơn" Binding="{Binding OrdersText}" Width="70"/><DataGridTextColumn Header="CTR" Binding="{Binding CtrText}" Width="75"/><DataGridTextColumn Header="Trạng thái" Binding="{Binding Status}" Width="100"/>
+                <DataGridTextColumn Header="Tệp" Binding="{Binding FileName}" Width="*" MinWidth="220"/><DataGridTextColumn Header="Kỳ dữ liệu" Binding="{Binding Period}" Width="155"/><DataGridTextColumn Header="Thời gian xử lý" Binding="{Binding ImportedAt}" Width="180"/>
+                <DataGridTextColumn Header="Sản phẩm tính" Binding="{Binding ProductCount}" Width="140"/><DataGridTextColumn Header="Doanh số" Binding="{Binding RevenueText}" Width="170"/><DataGridTextColumn Header="Lượt xem" Binding="{Binding ViewsText}" Width="110"/><DataGridTextColumn Header="Đơn hàng" Binding="{Binding OrdersText}" Width="110"/><DataGridTextColumn Header="CTR" Binding="{Binding CtrText}" Width="85"/><DataGridTextColumn Header="Trạng thái" Binding="{Binding Status}" Width="120"/>
               </DataGrid.Columns>
             </DataGrid>
+            <Border Classes="paginationBar">
+              <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Classes="pager" Content="⏮" Command="{Binding HistoryPager.FirstPageCommand}" ToolTip.Tip="Trang đầu" />
+                <Button Classes="pager" Content="◀" Command="{Binding HistoryPager.PreviousPageCommand}" ToolTip.Tip="Trang trước" />
+                <TextBlock Classes="paginationStatus" Text="{Binding HistoryPager.PageText}" />
+                <Button Classes="pager" Content="▶" Command="{Binding HistoryPager.NextPageCommand}" ToolTip.Tip="Trang sau" />
+                <Button Classes="pager" Content="⏭" Command="{Binding HistoryPager.LastPageCommand}" ToolTip.Tip="Trang cuối" />
+                <TextBlock Classes="paginationStatus" Text="{Binding HistoryPager.RangeText}" />
+                <ComboBox Classes="pageSize" ItemsSource="{Binding HistoryPager.PageSizeOptions}" SelectedItem="{Binding HistoryPager.SelectedPageSize}">
+                  <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:PageSizeOption"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
+              </WrapPanel>
+            </Border>
             <WrapPanel Orientation="Horizontal">
               <Button Classes="secondary" Content="Dữ liệu kỹ thuật" Command="{Binding ViewRawRowsCommand}" Margin="0,0,8,8"/>
               <CheckBox Content="Tôi xác nhận rollback batch đã chọn" IsChecked="{Binding ConfirmRollback}" VerticalAlignment="Center" Margin="0,0,12,8"/>
@@ -246,11 +283,37 @@
           </UniformGrid>
           <Border Classes="card"><StackPanel Spacing="10">
             <TextBlock Text="Chi tiết tính toán của batch" Classes="cardTitle"/><TextBlock Text="{Binding HistoryProductCoverageText}" Classes="muted"/>
-            <DataGrid ItemsSource="{Binding HistoryMetrics}" AutoGenerateColumns="False" IsReadOnly="True" Height="340" HorizontalScrollBarVisibility="Auto"><DataGrid.Columns><DataGridTextColumn Header="Mã sản phẩm" Binding="{Binding ProductCode}" Width="140"/><DataGridTextColumn Header="Tên sản phẩm" Binding="{Binding ProductName}" Width="280"/><DataGridTextColumn Header="Doanh số" Binding="{Binding RevenueText}" Width="120"/><DataGridTextColumn Header="Lượt xem" Binding="{Binding ViewsText}" Width="85"/><DataGridTextColumn Header="Lượt nhấp" Binding="{Binding ClicksText}" Width="85"/><DataGridTextColumn Header="CTR" Binding="{Binding CtrText}" Width="70"/><DataGridTextColumn Header="Đơn" Binding="{Binding OrdersText}" Width="65"/><DataGridTextColumn Header="Chuyển đổi" Binding="{Binding ConversionText}" Width="95"/><DataGridTextColumn Header="Trạng thái" Binding="{Binding DataStatus}" Width="105"/></DataGrid.Columns></DataGrid>
+            <DataGrid ItemsSource="{Binding HistoryMetrics}" AutoGenerateColumns="False" IsReadOnly="True" Height="340" HorizontalScrollBarVisibility="Auto"><DataGrid.Columns><DataGridTextColumn Header="Mã sản phẩm" Binding="{Binding ProductCode}" Width="150"/><DataGridTextColumn Header="Tên sản phẩm" Binding="{Binding ProductName}" Width="*" MinWidth="260"/><DataGridTextColumn Header="Doanh số" Binding="{Binding RevenueText}" Width="170"/><DataGridTextColumn Header="Lượt xem" Binding="{Binding ViewsText}" Width="110"/><DataGridTextColumn Header="Lượt nhấp" Binding="{Binding ClicksText}" Width="110"/><DataGridTextColumn Header="CTR" Binding="{Binding CtrText}" Width="85"/><DataGridTextColumn Header="Đơn hàng" Binding="{Binding OrdersText}" Width="110"/><DataGridTextColumn Header="Tỷ lệ chuyển đổi" Binding="{Binding ConversionText}" Width="160"/><DataGridTextColumn Header="Trạng thái" Binding="{Binding DataStatus}" Width="120"/></DataGrid.Columns></DataGrid>
+            <Border Classes="paginationBar">
+              <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Classes="pager" Content="⏮" Command="{Binding HistoryMetricsPager.FirstPageCommand}" ToolTip.Tip="Trang đầu" />
+                <Button Classes="pager" Content="◀" Command="{Binding HistoryMetricsPager.PreviousPageCommand}" ToolTip.Tip="Trang trước" />
+                <TextBlock Classes="paginationStatus" Text="{Binding HistoryMetricsPager.PageText}" />
+                <Button Classes="pager" Content="▶" Command="{Binding HistoryMetricsPager.NextPageCommand}" ToolTip.Tip="Trang sau" />
+                <Button Classes="pager" Content="⏭" Command="{Binding HistoryMetricsPager.LastPageCommand}" ToolTip.Tip="Trang cuối" />
+                <TextBlock Classes="paginationStatus" Text="{Binding HistoryMetricsPager.RangeText}" />
+                <ComboBox Classes="pageSize" ItemsSource="{Binding HistoryMetricsPager.PageSizeOptions}" SelectedItem="{Binding HistoryMetricsPager.SelectedPageSize}">
+                  <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:PageSizeOption"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
+              </WrapPanel>
+            </Border>
           </StackPanel></Border>
           <Border Classes="card" IsVisible="{Binding IsRawDataVisible}"><StackPanel Spacing="10">
             <Grid ColumnDefinitions="*,Auto"><StackPanel><TextBlock Text="Dữ liệu kỹ thuật" Classes="cardTitle"/><TextBlock Text="Raw JSON giữ đầy đủ cột Excel, tách khỏi bảng nghiệp vụ." Classes="muted"/></StackPanel><Button Grid.Column="1" Classes="secondary" Content="Đóng" Command="{Binding HideRawRowsCommand}"/></Grid>
-            <DataGrid ItemsSource="{Binding RawRows}" AutoGenerateColumns="False" IsReadOnly="True" Height="260" HorizontalScrollBarVisibility="Auto"><DataGrid.Columns><DataGridTextColumn Header="Sheet" Binding="{Binding SheetName}" Width="170"/><DataGridTextColumn Header="Dòng" Binding="{Binding RowNumber}" Width="60"/><DataGridTextColumn Header="Mã SP" Binding="{Binding ProductCode}" Width="140"/><DataGridTextColumn Header="Mã phân loại" Binding="{Binding VariantCode}" Width="140"/><DataGridCheckBoxColumn Header="Dòng tổng" Binding="{Binding IsCanonical}" Width="80"/><DataGridTextColumn Header="Tất cả cột raw" Binding="{Binding RawColumnsJson}" Width="600"/></DataGrid.Columns></DataGrid>
+            <DataGrid ItemsSource="{Binding RawRows}" AutoGenerateColumns="False" IsReadOnly="True" Height="260" HorizontalScrollBarVisibility="Auto"><DataGrid.Columns><DataGridTextColumn Header="Sheet" Binding="{Binding SheetName}" Width="170"/><DataGridTextColumn Header="Dòng" Binding="{Binding RowNumber}" Width="80"/><DataGridTextColumn Header="Mã sản phẩm" Binding="{Binding ProductCode}" Width="150"/><DataGridTextColumn Header="Mã phân loại" Binding="{Binding VariantCode}" Width="150"/><DataGridCheckBoxColumn Header="Dòng tổng" Binding="{Binding IsCanonical}" Width="100"/><DataGridTextColumn Header="Tất cả cột raw" Binding="{Binding RawColumnsJson}" Width="*" MinWidth="600"/></DataGrid.Columns></DataGrid>
+            <Border Classes="paginationBar">
+              <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Classes="pager" Content="⏮" Command="{Binding RawRowsPager.FirstPageCommand}" ToolTip.Tip="Trang đầu" />
+                <Button Classes="pager" Content="◀" Command="{Binding RawRowsPager.PreviousPageCommand}" ToolTip.Tip="Trang trước" />
+                <TextBlock Classes="paginationStatus" Text="{Binding RawRowsPager.PageText}" />
+                <Button Classes="pager" Content="▶" Command="{Binding RawRowsPager.NextPageCommand}" ToolTip.Tip="Trang sau" />
+                <Button Classes="pager" Content="⏭" Command="{Binding RawRowsPager.LastPageCommand}" ToolTip.Tip="Trang cuối" />
+                <TextBlock Classes="paginationStatus" Text="{Binding RawRowsPager.RangeText}" />
+                <ComboBox Classes="pageSize" ItemsSource="{Binding RawRowsPager.PageSizeOptions}" SelectedItem="{Binding RawRowsPager.SelectedPageSize}">
+                  <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:PageSizeOption"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
+              </WrapPanel>
+            </Border>
           </StackPanel></Border>
         </StackPanel>
 

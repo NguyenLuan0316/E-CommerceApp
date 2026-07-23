@@ -59,3 +59,11 @@ appsettings.Local.json
 .DS_Store
 Thumbs.db
 Desktop.ini
+.codex
+.github
+!.github/
+.github/*
+!.github/copilot-instructions.md
+!.github/prompts/
+.github/prompts/*
+!.github/prompts/fix-small-bug.prompt.md

@@ -7,6 +7,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/EcommerceAnalytics.Application.Tests/EcommerceAnalytics.Application.Tests.csproj" />
+    <Project Path="tests/EcommerceAnalytics.Desktop.Tests/EcommerceAnalytics.Desktop.Tests.csproj" />
     <Project Path="tests/EcommerceAnalytics.Domain.Tests/EcommerceAnalytics.Domain.Tests.csproj" />
     <Project Path="tests/EcommerceAnalytics.Infrastructure.Tests/EcommerceAnalytics.Infrastructure.Tests.csproj" />
   </Folder>
